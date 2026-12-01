@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>동부 산불 확산 예측 지도 2-3</title>
+<title>동부소방서 산불작전도 2-5</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -14,6 +14,11 @@
 html,body{margin:0;height:100%;font:15px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:#000}
 #topnav{position:fixed;top:0;left:0;right:0;height:56px;z-index:1300;background:#fff;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid #d9dee5;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 #topnav .brand{font-weight:800;color:#c62828;font-size:16px;white-space:nowrap}
+#liveBtn{margin-left:auto;flex:none;background:#fff!important;border:1px solid #d0d5dc!important;border-radius:8px;font-size:14px!important;padding:7px 12px!important;color:#0a7ea4!important}#liveBtn.on{background:#0a7ea4!important;color:#fff!important;border-color:#0a7ea4!important}
+#livePop{position:fixed;top:60px;right:14px;z-index:1400;width:320px;max-width:calc(100vw - 20px);background:#14171c;color:#eef0f3;border:1px solid #29d3ff;border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:14px}#livePop .sub{width:100%;margin-top:6px}
+#liveBar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:1250;background:#0a7ea4;color:#fff;border-radius:20px;padding:6px 14px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.3);white-space:nowrap}
+body.live-view #run,body.live-view #obsDraw,body.live-view #obsClear,body.live-view #extDraw,body.live-view #drawL2,body.live-view #drawCrit,body.live-view #drawDw,body.live-view #lgAdd,body.live-view #obsCal,body.live-view #newStart{pointer-events:none;opacity:.35}
+#newStart{flex:none;flex:none;background:#fff!important;border:1px solid #d0d5dc!important;border-radius:8px;font-size:14px!important;padding:7px 12px!important;color:#c62828!important}#newStart.warn{background:#c62828!important;color:#fff!important;border-color:#c62828!important}
 #topnav .items{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}#topnav .items::-webkit-scrollbar{display:none}
 #topnav button{background:none;border:0;font:inherit;font-size:16.5px;font-weight:700;color:#222;padding:16px 14px 13px;border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
 #topnav button:hover{color:#c62828}#topnav button.on{color:#c62828;border-bottom-color:#c62828}
@@ -31,7 +36,7 @@ html,body{margin:0;height:100%;font:15px/1.5 Pretendard,"Apple SD Gothic Neo","M
 #rpFrame{width:100%;height:calc(100vh - 170px);border:1px solid #d8dee6;border-radius:10px;background:#fff}
 #panel{top:68px!important;max-height:calc(100vh - 80px)!important}#tabs{display:none!important}
 #liveWx{top:66px!important}#drawBar,#lassoBar{top:68px!important}
-@media(max-width:700px){#topnav{height:48px;padding:0 8px;gap:8px}#topnav .brand{display:none}#topnav button{font-size:14.5px;padding:12px 9px 10px}#map,.page{top:48px}#panel{top:auto!important;max-height:58vh!important}#liveWx{top:56px!important}#drawBar,#lassoBar{top:58px!important}.pwrap{padding:14px 12px 30px}.ptitle{font-size:18px;flex-wrap:wrap}#rpFrame{height:calc(100vh - 190px)}}
+@media(max-width:700px){#liveBtn{padding:6px 9px!important}#liveBtn span{display:none}#livePop{top:52px;right:6px}#newStart{padding:6px 9px!important}#newStart span{display:none}#newStart.warn span{display:inline}#topnav{height:48px;padding:0 8px;gap:8px}#topnav .brand{display:none}#topnav button{font-size:14.5px;padding:12px 9px 10px}#map,.page{top:48px}#panel{top:auto!important;max-height:58vh!important}#liveWx{top:56px!important}#drawBar,#lassoBar{top:58px!important}.pwrap{padding:14px 12px 30px}.ptitle{font-size:18px;flex-wrap:wrap}#rpFrame{height:calc(100vh - 190px)}}
 #panel{position:fixed;z-index:1000;left:12px;top:12px;width:390px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden}
 #phead{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(90deg,#8b1a10,#c8361f);cursor:pointer;user-select:none}
 #phead h1{font-size:16px;margin:0;flex:1;font-weight:700;letter-spacing:-.2px}
@@ -113,8 +118,9 @@ table.wx th:first-child,table.wx td:first-child{text-align:left}
 </style>
 </head>
 <body>
-<nav id="topnav"><div class="brand">🔥 동부 산불지도</div><div class="items">
- <button data-v="set" class="on">확산예측</button><button data-v="res">분석결과</button><button data-v="dep">방면배치</button><button data-v="board">상황판</button><button data-v="photo">현장사진</button><button data-v="report">현황보고</button><button data-v="basis">예측근거</button></div></nav>
+<nav id="topnav"><div class="brand">🔥 동부소방서 산불작전도</div><div class="items">
+ <button data-v="set" class="on">확산예측</button><button data-v="res">분석결과</button><button data-v="dep">방면배치</button><button data-v="board">상황판</button><button data-v="photo">현장사진</button><button data-v="report">현황보고</button><button data-v="basis">예측근거</button></div><button id="liveBtn" title="내 화면을 다른 사람이 실시간으로 따라 보기">📡 <span>실시간</span></button><button id="newStart" title="모든 예측·그린 선·상황판·사진 초기화">↺ <span>새로 시작</span></button></nav>
+<div id="livePop" hidden></div><div id="liveBar" hidden></div>
 <div id="map"></div>
 <section class="page" id="pg-basis"><div class="pwrap basis"><h1 class="ptitle">확산예측 근거 · 참고자료</h1>
 <div class="sec"><p class="lead">이 지도의 확산범위는 <b>국제 표준 확산식(Rothermel)</b>에 <b>바람·경사·수종·연료수분·가연물량</b>을 곱해 계산하고, 대형산불 위험은 <b>산림청 대형산불위험예보 기준</b>과 <b>전국 산불 7,457건 통계</b>로 판정합니다. 모든 결과는 참고용 추정치이며 현장 판단이 우선입니다.</p>
@@ -221,7 +227,7 @@ table.wx th:first-child,table.wx td:first-child{text-align:left}
 <div id="lassoBar" hidden><span id="lassoMsg">화염 범위를 한 번에 둘러 그리세요</span><button id="lsCancel">취소</button></div>
 <div id="drawBar" hidden><span id="drawMsg"></span><button id="dbUndo">되돌리기</button><button id="dbCancel">취소</button><button id="dbDone" class="ok">완료</button></div>
 <aside id="panel">
- <div id="phead"><h1>산불 확산 예측 지도<small>울산 동부소방서 · 2-3</small></h1><button id="toggle" aria-label="패널 접기">–</button></div>
+ <div id="phead"><h1>산불 확산 예측 지도<small>울산 동부소방서 · 2-5</small></h1><button id="toggle" aria-label="패널 접기">–</button></div>
  <div id="tabs"><button data-tab="set" class="on">설정</button><button data-tab="res">결과</button><button data-tab="log">상황기록</button></div>
  <div id="pbody">
   <div id="tab-set">
@@ -276,9 +282,9 @@ table.wx th:first-child,table.wx td:first-child{text-align:left}
    <div id="resBody" hidden>
     <div class="sec" id="riskSec"><h2>대형산불 확산 위험</h2><div id="riskBody"></div></div>
     <div class="sec"><h2>요약</h2><div class="cards" id="cards"></div><div id="areaTbl"></div></div>
-    <div class="sec"><h2>실제 화선 반영 (드론)</h2><div class="info">드론 확인 화염 범위를 둘러 그리면 시간대별 예측만 갱신 (방어선·배치점 유지)</div>
+    <div class="sec"><h2>실제 화선 반영 (드론)</h2><div class="info">드론 확인 화염 범위를 둘러 그리면 그 범위·시각에서 다시 예측 (방어선·배치점 유지)</div><label class="row" style="margin:6px 0 0;gap:6px;font-size:13px"><input type="checkbox" id="obsCal" checked style="width:auto"> 실제 확산속도로 보정 (관측 면적 ÷ 예측 면적)</label>
      <div class="row" style="margin-top:6px"><label>관측 시각</label><input type="time" id="obsTime" style="flex:1"></div><div class="info" id="obsRel"></div>
-     <div class="row" style="margin:6px 0 0"><button class="sub" id="obsDraw" style="flex:1;margin:0;border-color:#29d3ff">실제 화선 그리기</button><button class="sub" id="obsClear" style="flex:1;margin:0" disabled>관측 해제</button></div><div class="info" id="obsInfo"></div>
+     <div class="row" style="margin:6px 0 0"><button class="sub" id="obsDraw" style="flex:1;margin:0;border-color:#29d3ff">실제 화선 그리기</button><button class="sub" id="obsClear" style="flex:1;margin:0" disabled>화선 지우기</button></div><div class="info" id="obsInfo"></div>
      <div class="row" style="margin:6px 0 0"><button class="sub" id="extDraw" style="flex:1;margin:0;border-color:#2e9e4f">진화 완료 구간 그리기</button><button class="sub" id="areaDraw" style="flex:1;margin:0;border-color:#c9a227">면적 재기</button></div><div class="info">진화 완료 구간: 그 구간에서는 확산 멈춤으로 재계산 · 면적 재기: 둘러 그리면 ha 표시</div><ul class="list" id="extList"></ul></div>
     <div class="sec"><h2>시간대별 분석</h2><div class="info" id="hrBase" style="margin-bottom:6px"></div><div class="seg" id="hrSeg"></div><div id="hrBody" style="margin-top:8px"></div></div>
     <div class="sec"><h2>방어선 직접 그리기</h2><div class="row" style="margin:0"><button class="sub" id="drawL2" style="flex:1;margin:0;border-color:#e6b800">2차 방어선 그리기</button><button class="sub" id="drawCrit" style="flex:1;margin:0;border-color:#d7191c">중요 방어선 그리기</button></div><div class="info" style="margin-top:6px">버튼 → 지도에 점 찍기 → 완료. 도로 근처는 자동으로 붙음. 선을 누르면 삭제 가능</div></div>
@@ -409,7 +415,7 @@ base['일반지도'].addTo(map);
 
 const rend=SHARED_CANVAS;
 const gCont=L.layerGroup();
-const gHyd=L.layerGroup().addTo(map), gBox=L.layerGroup().addTo(map), gRes=L.layerGroup().addTo(map);
+const gHyd=L.layerGroup().addTo(map), gBox=L.layerGroup().addTo(map), gRes=L.layerGroup().addTo(map);let gBase=L.layerGroup().addTo(gRes);
 const layerCtl=L.control.layers(base,{'소방용수시설':gHyd,'비상소화장치':gBox,'확산 예측':gRes,'등고선':gCont},{position:'topright'}).addTo(map);
 
 const facs=[];
@@ -541,7 +547,7 @@ let ign=null,ignMk=null,drawMode=null;
 const DOT_ICON=L.divIcon({className:'',html:'<div class="ign"></div>',iconSize:[22,22],iconAnchor:[11,11]});
 const FLAME_ICON=L.divIcon({className:'',iconSize:[40,52],iconAnchor:[20,48],html:`<div class="flame"><svg viewBox="0 0 40 52" width="40" height="52"><defs><radialGradient id="fg1" cx="50%" cy="78%" r="70%"><stop offset="0" stop-color="#ffe066"/><stop offset=".45" stop-color="#ff8a1f"/><stop offset="1" stop-color="#d7191c"/></radialGradient><linearGradient id="fg2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#ffd23f"/></linearGradient></defs><ellipse cx="20" cy="49" rx="11" ry="2.6" fill="rgba(0,0,0,.35)"/><path d="M20 2C22 12 33 17 33 31c0 9-6 16-13 16S7 40 7 31c0-6 3-10 6-13 0 5 2 8 5 9-2-9 0-18 2-25z" fill="url(#fg1)" stroke="#7a0b0b" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 22c1 5 7 8 7 15 0 5-3 8-7 8s-7-3-7-8c0-3 2-6 4-7 0 3 1 4 2 5 0-5 0-9 1-13z" fill="url(#fg2)"/></svg></div>`});
 const updRun=()=>{$('#run').disabled=!ign||(wxMode==='auto'&&!wx)};
-map.on('click',async e=>{if(drawMode||lasso||Date.now()-lassoEnd<800)return;if(lastSim&&typeof curView!=='undefined'&&curView!=='set')return;
+map.on('click',async e=>{if(drawMode||lasso||Date.now()-lassoEnd<800||LIVE.role==='view')return;if(lastSim&&typeof curView!=='undefined'&&curView!=='set')return;
  ign=e.latlng;ignTopo=null;ignPine=null;
  if(ignMk){ignMk.setLatLng(ign);ignMk.setIcon(DOT_ICON)}else ignMk=L.marker(ign,{icon:DOT_ICON,zIndexOffset:1500}).addTo(map);
  $('#ignInfo').innerHTML=`<b>${ign.lat.toFixed(5)}, ${ign.lng.toFixed(5)}</b><br>지형 확인 중…`;
@@ -677,7 +683,7 @@ function bearingDist(lat,lon){const dx=(lon-ign.lng)*111320*Math.cos(ign.lat*D2R
 const angDiff=(a,b)=>Math.abs(((a-b+540)%360)-180);
 function fmtD(m){return m>=1000?(m/1000).toFixed(1)+' km':Math.round(m)+' m'}
 
-let lastSim=null;
+let lastSim=null;window._ls=()=>lastSim;
 function tAt2(p){const{G,T}=lastSim,{nx,ny,cell}=G;const i=Math.round(G.ci+(p[1]-G.lon0)*G.mLon/cell),j=Math.round(G.cj-(p[0]-G.lat0)*G.mLat/cell);let t=Infinity;
  const rc=Math.ceil(NEAR/cell);for(let b=-rc;b<=rc;b++)for(let a=-rc;a<=rc;a++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<nx&&y<ny&&a*a+b*b<=rc*rc)t=Math.min(t,T[y*nx+x])}return t}
 function setSpIcon(sp){const st=LT[sp.ty],u=sp.unit!=='미지정'?sp.unit.replace('분대',''):'';
@@ -708,7 +714,7 @@ function makeSpMarker(sp){const SEC=lastSim.SEC;
  sp.mk.on('dragstart',()=>sp.mk.closePopup());
  sp.mk.on('dragend',()=>{const ll=sp.mk.getLatLng();sp.at=[ll.lat,ll.lng];spInfo(sp);setSpIcon(sp);renderSectors()});
  setSpIcon(sp)}
-map.on('contextmenu',e=>{if(drawMode)return;
+map.on('contextmenu',e=>{if(drawMode||LIVE.role==='view')return;
  if(!lastSim){L.popup().setLatLng(e.latlng).setContent('먼저 확산 예측을 실행한 뒤 분대를 추가할 수 있습니다.').openOn(map);return}
  const dg=dongAt(e.latlng.lat,e.latlng.lng),dn=dg?dg.n:'외곽',no=nextNo(dn);
  const pp=L.popup({minWidth:230,...PPO()}).setLatLng(e.latlng).setContent(`<b>여기에 분대 배치 추가</b><div style="display:flex;gap:6px;margin:6px 0"><select class="cm-u" style="flex:1;padding:4px">${UNITS.map(u=>`<option>${u}</option>`).join('')}</select><select class="cm-ty" style="flex:1;padding:4px">${['add','crit','l1','l2'].map(k=>`<option value="${k}">${LT[k].n.replace(/\(.*\)/,'')}</option>`).join('')}</select></div><button class="cm-ok" style="width:100%;background:#e8402a;color:#fff;border:0;border-radius:6px;padding:8px;font-weight:700">${dn} ${no} 추가</button><button class="cm-dw" style="width:100%;margin-top:6px;background:#fff;color:#0a7ea4;border:2px solid #29d3ff;border-radius:6px;padding:7px;font-weight:700">🚁 헬기 하강풍 적용선 그리기</button>`).openOn(map);
@@ -732,7 +738,7 @@ const hhmm=ms=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-di
 const fmtMin=m=>m>=60?`${Math.floor(m/60)}시간${Math.round(m%60)?' '+Math.round(m%60)+'분':''}`:Math.round(m)+'분';
 function showHour(k){const base=lastSim.hr,H=lastSim.hrCur||base,obs=!!lastSim.hrCur,o=lastSim.o,pts=lastSim.pts,pre=obs&&lastSim.hrCur.mode==='obs'?'관측 후 ':'';
  const nExt=(lastSim.ext||[]).length;$('#hrBase').innerHTML=(obs&&H.mode==='obs'?`<b style="color:#29d3ff">드론 관측 ${hhmm(o.t0ms+H.t0*60000)} 기준</b> (관측 후 시간)`:`예측 시작 ${hhmm(o.t0ms)} 기준`)+(nExt?` · <b style="color:#2e9e4f">진화 완료 ${nExt}구간 반영</b>`:'');
- $('#hrSeg').innerHTML=[0,...MARKS].map((m,i)=>`<button data-k="${i}" class="${i===k?'on':''}">${i?pre+m+'시간':'전체'}</button>`).join('');
+ $('#hrSeg').innerHTML=[0,...MARKS].map((m,i)=>`<button data-k="${i}" class="${i===k?'on':''}">${i?`${pre}${m}시간<span style="display:block;font-size:11px;opacity:.75">~${hhmm(o.t0ms+(H.t0+m*60)*60000)}</span>`:'전체'}</button>`).join('');
  document.querySelectorAll('#hrSeg button').forEach(b=>b.onclick=()=>showHour(+b.dataset.k));
  base.ovr.setUrl(k?H.urls[k-1]:obs?H.urls[H.n-1]:base.fullUrl);if(base.front){gRes.removeLayer(base.front);base.front=null}
  if(k){const segs=contour(H.T,lastSim.G,H.t0+MARKS[k-1]*60).map(sg=>sg.map(p=>lastSim.G.ll(p[0],p[1])));base.front=L.polyline(segs,{color:obs?'#29d3ff':'#fff',weight:3,opacity:.95,interactive:false}).addTo(gRes)}
@@ -740,7 +746,7 @@ function showHour(k){const base=lastSim.hr,H=lastSim.hrCur||base,obs=!!lastSim.h
  const rows=MARKS.map((m,i)=>{const a=i?MARKS[i-1]:0,w=H.series[Math.min(h0+a,H.series.length-1)],adv=Math.max(0,H.farH[i].d-(i?H.farH[i-1].d:H.d0));
   const lo=H.t0+a*60,hi=H.t0+m*60,pr=pts.filter(p=>isFinite(tp(p))&&tp(p)>lo&&tp(p)<=hi),fr=facs.filter(f=>tf(f)>lo&&tf(f)<=hi).length;
   const I=H.I[i],ic=iClass(I);return{i,a,m,w,adv,pr,fr,I,ic}});
- let html=`<table class="wx"><tr><th>${obs&&H.mode==='obs'?'관측 후':'경과'}</th><th>누적면적</th><th>선두</th><th>바람</th><th>연료수분</th><th>화선강도</th></tr>${rows.map(r=>`<tr${r.i+1===k?' style="background:#2a2f37"':''}><td>${r.a}~${r.m}h</td><td>${H.area[r.i].toFixed(1)}ha</td><td>${Math.round(r.adv)}m ${dir16(H.farH[r.i].b)}</td><td>${dir16(r.w.wd)} ${r.w.ws.toFixed(1)}</td><td>${r.w.M.toFixed(0)}%</td><td style="color:${r.ic[2]}">${Math.round(r.I).toLocaleString()}</td></tr>`).join('')}</table><div class="info" style="margin-top:4px">화선강도(kW/m): 350↓ 인력 · 1,700↓ 장비 · 3,500↑ 직접진화 불가</div>`;
+ let html=`<table class="wx"><tr><th>${obs&&H.mode==='obs'?'관측 후':'경과'}</th><th>누적면적</th><th>선두</th><th>바람</th><th>연료수분</th><th>화선강도</th></tr>${rows.map(r=>`<tr${r.i+1===k?' style="background:#2a2f37"':''}><td>${r.a}~${r.m}h<span style="display:block;font-size:11px;color:#9aa3ae">~${hhmm(o.t0ms+(H.t0+r.m*60)*60000)}</span></td><td>${H.area[r.i].toFixed(1)}ha</td><td>${Math.round(r.adv)}m ${dir16(H.farH[r.i].b)}</td><td>${dir16(r.w.wd)} ${r.w.ws.toFixed(1)}</td><td>${r.w.M.toFixed(0)}%</td><td style="color:${r.ic[2]}">${Math.round(r.I).toLocaleString()}</td></tr>`).join('')}</table><div class="info" style="margin-top:4px">화선강도(kW/m): 350↓ 인력 · 1,700↓ 장비 · 3,500↑ 직접진화 불가</div>`;
 
  $('#hrBody').innerHTML=html}
 /* ---------- 실제 화선(드론) 반영 ---------- */
@@ -763,7 +769,14 @@ function endLasso(){if(!lasso)return;lassoEnd=Date.now();if(lasso.layer)map.remo
  c.addEventListener('pointerup',e=>{if(!lasso||!lasso.down)return;lasso.down=false;const poly=lasso.pts.map(p=>[p.lat,p.lng]);
   if(poly.length<6){$('#lassoMsg').textContent='범위가 너무 작습니다. 다시 둘러 그리세요.';return}const cb=lasso.cb;endLasso();if(cb)cb(poly);else applyObs(poly,obsMinutes())},true)})();
 $('#lsCancel').onclick=endLasso;$('#obsDraw').onclick=startLasso;
-$('#obsClear').onclick=()=>{if(!lastSim)return;lastSim.obs=null;lastSim.hrCur=null;if(lastSim.obsLayer){map.removeLayer(lastSim.obsLayer);lastSim.obsLayer=null}$('#obsClear').disabled=true;$('#obsInfo').textContent='';reSim()};
+function clearObs(){if(!lastSim)return;lastSim.obs=null;lastSim.hrCur=null;if(lastSim.obsLayer){gRes.removeLayer(lastSim.obsLayer);lastSim.obsLayer=null}$('#obsClear').disabled=true;$('#obsInfo').textContent='';obsView(false);reSim();status('실제 화선 지움')}
+$('#obsClear').onclick=clearObs;$('#obsCal').onchange=()=>{if(lastSim&&lastSim.obs)applyObs(lastSim.obs.poly,lastSim.obs.t)};
+function obsView(on){if(!lastSim)return;if(on){gRes.removeLayer(gBase)}else if(!gRes.hasLayer(gBase))gBase.addTo(gRes);
+ if(!on&&lastSim.baseSum){$('#cards').innerHTML=lastSim.baseSum.cards;$('#areaTbl').innerHTML=lastSim.baseSum.tbl;return}if(!on)return;
+ const H=lastSim.hrCur,o=lastSim.o,n=H.n,t0=o.t0ms+H.t0*60000,I=Math.max(...H.I),ic=iClass(I),cal=lastSim.obs.f;
+ $('#cards').innerHTML=[[`관측 시각`,hhmm(t0)],[`관측 면적`,`${lastSim.obs.ha.toFixed(1)} ha`],[`${MARKS[n-1]}시간 뒤 (${hhmm(t0+MARKS[n-1]*3600000)})`,`${H.area[n-1].toFixed(1)} ha`],['확산속도 보정',cal===1?'없음':`×${cal.toFixed(2)} <span class="info">${cal<1?'예측보다 느림':'예측보다 빠름'}</span>`],['관측 후 최대 전진',`${fmtD(H.farH[n-1].d-H.d0>0?H.farH[n-1].d-H.d0:0)} <span class="info">${dir16(H.farH[n-1].b)}</span>`],['최대 화선강도',`<span style="color:${ic[2]}">${Math.round(I).toLocaleString()} kW/m</span>`]].map(([a,b])=>`<div class="card" style="border-color:#29d3ff55"><span>${a}</span><strong>${b}</strong></div>`).join('');
+ $('#areaTbl').innerHTML=`<table class="wx"><tr><th>시각</th>${MARKS.map(m=>`<th>${hhmm(t0+m*3600000)}</th>`).join('')}</tr><tr><td>면적(ha)</td>${H.area.map(a=>`<td>${a.toFixed(1)}</td>`).join('')}</tr></table><div class="info" style="margin-top:6px"><b style="color:#29d3ff">드론 관측 ${hhmm(t0)} 기준으로 갱신</b> — 처음 예측의 외곽선·시간선은 숨김 (화선 지우기 누르면 복귀)</div>`}
+
 function reSim(){if(!lastSim)return;if(lastSim.obs)applyObs(lastSim.obs.poly,lastSim.obs.t);else if((lastSim.ext||[]).length)applyObs(null,0);else{lastSim.hrCur=null;showHour(0);renderDw()}}
 function applyObs(poly,tobs){if(!lastSim||tobs==null)return;tobs=Math.max(0,tobs);const{G,o}=lastSim,c=o.ctx,{nx,ny,cell}=G;
  status('실제 화선 기준 재계산 중…');
@@ -775,17 +788,20 @@ function applyObs(poly,tobs){if(!lastSim||tobs==null)return;tobs=Math.max(0,tobs
   const bar=extMask();if(bar)seeds=seeds.filter(id=>!bar[id]);
   if(!seeds.length){status(poly?'그린 범위가 계산 영역 밖이거나 너무 작습니다.':'진화 완료 구간이 발화점을 덮고 있습니다.',true);return}
   let clsU=c.cls;if(bar){clsU=c.cls.slice();for(let q=0;q<bar.length;q++)if(bar[q])clsU[q]=0}
-  const Tend=tobs+MARKS[MARKS.length-1]*60,series=wxSeries(Math.ceil(Tend/60)+1),hm=o.useUp?mkHourMul(series,c.ref,c.refm,c.k):null;
-  const T=simulate(G,c.elev,series,c.classes,clsU,c.mod,c.k,Tend,hm,seeds,tobs);
-  const refR=series.map((w,hi)=>headRate(w,c.ref,c.k).R*c.refm*(hm?hm[hi]:1));
-  let d0=0;for(const id of seeds){const ii=id%nx,jj=(id-ii)/nx,d=cell*Math.hypot(ii-G.ci,jj-G.cj);if(d>d0)d0=d}
-  lastSim.hrCur=buildHourly(T,tobs,series,refR,poly?d0:0);lastSim.hrCur.mode=poly?'obs':'ext';if(poly)lastSim.obs={poly,t:tobs};
-  lastSim.pts.forEach(p=>{p.tObs=tField(T,p.at,p.ty==='l2'?NEAR:cell*2)});facs.forEach(f=>{f.ttObs=tField(T,[f.lat,f.lon],NEAR)});
-  if(poly){if(lastSim.obsLayer)map.removeLayer(lastSim.obsLayer);
-  lastSim.obsLayer=L.polygon(poly,{color:'#29d3ff',weight:3,dashArray:'6 4',fillColor:'#29d3ff',fillOpacity:.12,interactive:false}).addTo(map);
   const obsHa=seeds.length*cell*cell/1e4;let pred=0;for(let q=0;q<lastSim.T.length;q++)if(lastSim.T[q]<=tobs)pred++;const predHa=pred*cell*cell/1e4;
-  $('#obsInfo').innerHTML=`관측 <b>${obsHa.toFixed(1)}ha</b> · 같은 시각 예측 ${predHa.toFixed(1)}ha${predHa>0?` (실제/예측 <b>${(obsHa/predHa).toFixed(1)}배</b>)`:''}`;}
-  if(poly)$('#obsClear').disabled=false;showHour(0);renderDw();status(poly?'실제 화선 반영 완료':'진화 완료 구간 반영 완료');showTab('res');if(panel.classList.contains('min'))$('#phead').click();
+  const f=poly&&$('#obsCal').checked&&tobs>=20&&predHa>=0.5?Math.min(2,Math.max(0.5,Math.sqrt(obsHa/predHa))):1;
+  const Tend=tobs+MARKS[MARKS.length-1]*60,series=wxSeries(Math.ceil(Tend/60)+1),hm0=o.useUp?mkHourMul(series,c.ref,c.refm,c.k):null,hm=series.map((_,hi)=>(hm0?hm0[hi]:1)*f);
+  const T=simulate(G,c.elev,series,c.classes,clsU,c.mod,c.k,Tend,hm,seeds,tobs);
+  const refR=series.map((w,hi)=>headRate(w,c.ref,c.k).R*c.refm*hm[hi]);
+  let d0=0;for(const id of seeds){const ii=id%nx,jj=(id-ii)/nx,d=cell*Math.hypot(ii-G.ci,jj-G.cj);if(d>d0)d0=d}
+  lastSim.hrCur=buildHourly(T,tobs,series,refR,poly?d0:0);lastSim.hrCur.mode=poly?'obs':'ext';if(poly)lastSim.obs={poly,t:tobs,f,ha:obsHa};
+  lastSim.pts.forEach(p=>{p.tObs=tField(T,p.at,p.ty==='l2'?NEAR:cell*2)});facs.forEach(f=>{f.ttObs=tField(T,[f.lat,f.lon],NEAR)});
+  if(poly){if(lastSim.obsLayer)gRes.removeLayer(lastSim.obsLayer);
+  lastSim.obsLayer=L.polygon(poly,{color:'#29d3ff',weight:3,fillColor:'#3a0606',fillOpacity:.5,bubblingMouseEvents:false}).addTo(gRes);
+  const pop=document.createElement('div');pop.innerHTML=`<b>실제 화선</b> ${hhmm(o.t0ms+tobs*60000)} · ${obsHa.toFixed(1)}ha<br><button class="sub" style="margin-top:6px;width:100%">화선 지우기</button>`;pop.querySelector('button').onclick=()=>{map.closePopup();clearObs()};lastSim.obsLayer.bindPopup(pop);
+  lastSim.obsLayer.bindTooltip('실제 화선 · 누르면 지우기',{sticky:true,className:'ttip'});
+  $('#obsInfo').innerHTML=`관측 <b>${obsHa.toFixed(1)}ha</b> · 같은 시각 예측 ${predHa.toFixed(1)}ha${predHa>0?` (실제/예측 <b>${(obsHa/predHa).toFixed(1)}배</b>)`:''}${f!==1?` → 확산속도 <b>×${f.toFixed(2)}</b> 보정`:''}`;}
+  if(poly)$('#obsClear').disabled=false;showHour(0);obsView(!!poly);renderDw();status(poly?'실제 화선 반영 완료':'진화 완료 구간 반영 완료');showTab('res');if(panel.classList.contains('min'))$('#phead').click();
  }catch(e){console.error(e);status('오류: '+e.message,true)}},30)}
 /* ---------- 헬기 하강풍 적용선 ---------- */
 const mpp=lat=>40075016.686*Math.cos(lat*D2R)/Math.pow(2,map.getZoom()+8);
@@ -865,6 +881,10 @@ $('#phFile').onchange=async e=>{for(const f of e.target.files){const src=await n
  LOG.photos.sort((a,b)=>a.time.localeCompare(b.time));e.target.value='';renderPh();savePh()};
 $('#lgReset').onclick=()=>{if(!LOG.items.length&&!LOG.photos.length)return;if($('#lgReset').dataset.ok!=='1'){$('#lgReset').dataset.ok='1';$('#lgReset').textContent='한 번 더 누르면 비웁니다';setTimeout(()=>{$('#lgReset').dataset.ok='';$('#lgReset').textContent='새 상황 시작 (상황판·사진 비우기)'},4000);return}
  LOG.items=[];LOG.photos=[];renderLog();renderPh();saveLog();savePh();$('#lgReset').dataset.ok='';$('#lgReset').textContent='새 상황 시작 (상황판·사진 비우기)'};
+$('#newStart').onclick=async()=>{const b=$('#newStart');
+ if(!b.classList.contains('warn')){b.classList.add('warn');b.innerHTML='↺ <span>한 번 더 누르면 전체 초기화</span>';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('warn');b.innerHTML='↺ <span>새로 시작</span>'},4000);return}
+ b.disabled=true;try{const db=await idb();await new Promise(r=>{const tx=db.transaction('kv','readwrite'),st=tx.objectStore('kv');st.put([],'log');st.put([],'photos');tx.oncomplete=tx.onerror=tx.onabort=()=>r()})}catch(e){}
+ history.replaceState(null,'',location.pathname+location.search);location.reload()};
 (async()=>{const a=await idbGet('log'),b=await idbGet('photos');if(a&&!LOG.items.length)LOG.items=a.map(x=>({time:x.time,text:x.text||'',id:Math.random()}));if(b)LOG.photos=b;renderLog();renderPh()})();
 /* ---------- 현황 내보내기 ---------- */
 function sketchMap(){if(!lastSim)return null;const{G}=lastSim,H=lastSim.hrCur||lastSim.hr,{nx,ny}=G,end=(H.t0||0)+480;
@@ -935,21 +955,71 @@ $('#mkShare').onclick=async()=>{if(!lastSim)return;try{const code=await b64z(JSO
  $('#shareMsg').innerHTML=`${ok?'복사 완료':'길게 눌러 복사'}${location.protocol==='file:'?'<br><b style="color:#ffb347">PC 파일 상태 — 웹 주소에 올린 뒤부터 공유 가능</b>':''}`}catch(e){$('#shareMsg').textContent='링크를 만들지 못했습니다: '+e.message}};
 async function loadShared(){const m=location.hash.match(/[#&]s=([A-Za-z0-9_-]+)/);if(!m)return;
  let S;try{S=JSON.parse(await unb64z(m[1]))}catch(e){status('공유 링크를 읽지 못했습니다.',true);return}
+ await applyFull(S,'공유 링크로 열림',true)}
+async function applyFull(S,label,first){
  SHARED=S;const st=S.set;$('#tmax').value=st.tmax;$('#secLen').value=st.sec;$('#loadSel').value=st.load;$('#judge').value=st.judge;$('#kf').value=st.kf;if($('#kfv'))$('#kfv').textContent=(+st.kf).toFixed(1);$('#useForest').checked=st.useF;$('#fuel').value=st.fuel;
  ign=L.latLng(S.ign[0],S.ign[1]);if(ignMk)ignMk.setLatLng(ign);else ignMk=L.marker(ign,{icon:DOT_ICON,zIndexOffset:1500}).addTo(map);
- $('#ignInfo').innerHTML=`<b>${ign.lat.toFixed(5)}, ${ign.lng.toFixed(5)}</b><br><b style="color:#29d3ff">공유 링크로 열림</b> · 예측 시작 ${hhmm(S.t0)} · 기상은 공유 당시 값`;
+ $('#ignInfo').innerHTML=`<b>${ign.lat.toFixed(5)}, ${ign.lng.toFixed(5)}</b><br><b style="color:#29d3ff">${label}</b> · 예측 시작 ${hhmm(S.t0)} · 기상은 공유 당시 값`;
  if($('#wxSrc'))$('#wxSrc').textContent='공유 링크의 기상값 사용 (공유 당시 예보)';
- map.setView(ign,14);status('공유된 예측을 불러오는 중…');
+ if(first)map.setView(ign,14);status('공유된 예측을 불러오는 중…');
  for(let i=0;i<100&&!FID;i++)await new Promise(r=>setTimeout(r,100));
  await runNow();if(!lastSim)return;
- lastSim.pts.forEach(sp=>{gRes.removeLayer(sp.mk);if(sp.circ)gRes.removeLayer(sp.circ)});lastSim.pts=[];lastSim.lines=[];
- (S.lines||[]).forEach(([ty,id,pts])=>addLine(ty,pts,id,false));
- S.pts.forEach(([ty,la,lo,name,unit,lineId,minor,dong,via,walk])=>{const sp={ty,at:[la,lo],name,unit,dong,lineId:lineId||undefined,manual:true,minor:!!minor};spInfo(sp);if(via){sp.via=via;sp.walk=!!walk}lastSim.pts.push(sp);makeSpMarker(sp)});
- (S.dw||[]).forEach(([id,W,pts,plan])=>addDw(pts,id,W,plan||null));
- lineSeq=Math.max(lineSeq,0,...(S.lines||[]).map(l=>l[1]),...(S.dw||[]).map(l=>l[0]));renderSectors();
- (S.ext||[]).forEach(([id,pts,at])=>addExt(pts,id,at));if(S.log&&S.log.length){LOG.items=S.log.map(a=>({time:a[0],text:a.length>2?a[2]:a[1],id:Math.random()}));renderLog();saveLog()}
- if(S.obs){$('#obsTime').value=hhmm(S.t0+S.obs.t*60000);updObsRel();applyObs(S.obs.poly,S.obs.t)}else if((S.ext||[]).length)applyObs(null,0)
- status('공유된 예측을 불러왔습니다');showTab('res')}
+ applyOverlays(S,true);
+ status(first?'공유된 예측을 불러왔습니다':'지휘자 화면 갱신');if(first)showTab('res')}
+function applyOverlays(S,force){
+ const kL=JSON.stringify([S.lines,S.pts,S.dw]),kE=JSON.stringify([S.obs,S.ext]),kG=JSON.stringify(S.log||[]);
+ if(force||kL!==lastSim._kL){lastSim._kL=kL;
+  lastSim.pts.forEach(sp=>{gRes.removeLayer(sp.mk);if(sp.circ)gRes.removeLayer(sp.circ)});(lastSim.lines||[]).forEach(l=>{if(l.grp)gRes.removeLayer(l.grp)});(lastSim.dw||[]).forEach(d=>{if(d.grp)gRes.removeLayer(d.grp)});
+  lastSim.pts=[];lastSim.lines=[];lastSim.dw=[];
+  (S.lines||[]).forEach(([ty,id,pts])=>addLine(ty,pts,id,false));
+  S.pts.forEach(([ty,la,lo,name,unit,lineId,minor,dong,via,walk])=>{const sp={ty,at:[la,lo],name,unit,dong,lineId:lineId||undefined,manual:true,minor:!!minor};spInfo(sp);if(via){sp.via=via;sp.walk=!!walk}lastSim.pts.push(sp);makeSpMarker(sp)});
+  (S.dw||[]).forEach(([id,W,pts,plan])=>addDw(pts,id,W,plan||null));
+  lineSeq=Math.max(lineSeq,0,...(S.lines||[]).map(l=>l[1]),...(S.dw||[]).map(l=>l[0]));renderSectors();renderDw()}
+ if(force||kE!==lastSim._kE){lastSim._kE=kE;
+  (lastSim.ext||[]).forEach(e=>{if(e.grp)gRes.removeLayer(e.grp)});lastSim.ext=[];
+  (S.ext||[]).forEach(([id,pts,at])=>addExt(pts,id,at));renderExt();
+  if(S.obs){$('#obsTime').value=hhmm(S.t0+S.obs.t*60000);updObsRel();applyObs(S.obs.poly,S.obs.t)}
+  else{if(lastSim.obs||lastSim.obsLayer){lastSim.obs=null;if(lastSim.obsLayer){gRes.removeLayer(lastSim.obsLayer);lastSim.obsLayer=null}$('#obsClear').disabled=true;$('#obsInfo').textContent='';obsView(false)}
+   if((S.ext||[]).length)applyObs(null,0);else{lastSim.hrCur=null;showHour(0);renderDw()}}}
+ if((force&&S.log&&S.log.length)||(!force&&kG!==lastSim._kG)){LOG.items=(S.log||[]).map(a=>({time:a[0],text:a.length>2?a[2]:a[1],id:Math.random()}));renderLog();saveLog()}
+ lastSim._kG=kG}
+/* ---------- 실시간 공유 (지휘자 → 보는 사람) ---------- */
+const LIVE={role:null,room:null,key:null,v:-1,last:'',base:'',busy:false,pending:null,id:Math.random().toString(36).slice(2,10),n:0,err:0,tick:0};
+const liveApi=async(body,q)=>{const r=await fetch('/api/live'+(q||''),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+ if(!r.ok){let m='';try{m=(await r.json()).error||''}catch(e){}throw new Error(m||('HTTP '+r.status))}return r.json()};
+const liveUrl=()=>location.origin+location.pathname+'#live='+LIVE.room;
+function liveBadge(){const b=$('#liveBtn');b.classList.toggle('on',!!LIVE.role);b.innerHTML=LIVE.role==='host'?`📡 <span>공유 중${LIVE.n?' · '+LIVE.n+'명':''}</span>`:LIVE.role==='view'?'📡 <span>실시간 보기</span>':'📡 <span>실시간</span>'}
+function livePop(){const p=$('#livePop');p.hidden=!p.hidden;if(p.hidden)return;
+ if(location.protocol==='file:'){p.innerHTML='<b>실시간 공유</b><div class="info" style="margin-top:6px">PC 파일 상태에서는 쓸 수 없어요. 웹 주소(vercel)로 열어야 합니다.</div>';return}
+ if(LIVE.role==='view'){p.innerHTML=`<b>실시간 보기 중</b> · 방 ${LIVE.room}<div class="info" style="margin:6px 0" id="liveInfo">${LIVE.st||''}</div><button class="sub" id="liveStop">보기 종료 (내 화면으로)</button>`;
+  $('#liveStop').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);location.reload()};return}
+ if(LIVE.role==='host'){p.innerHTML=`<b>실시간 공유 중</b> · 방 ${LIVE.room}<div class="info" style="margin:6px 0">이 주소로 들어온 사람은 내 화면을 3~5초 간격으로 따라 봅니다 (보기 전용)</div><input readonly id="liveLink" value="${liveUrl()}" style="width:100%"><div class="row" style="margin:6px 0 0;gap:6px"><button class="sub" id="liveCopy" style="flex:1;margin:0">주소 복사</button><button class="sub" id="liveEnd" style="flex:1;margin:0;border-color:#c62828;color:#ff8a80">공유 종료</button></div><div class="info" id="liveInfo" style="margin-top:6px">${LIVE.st||''}</div>`;
+  $('#liveCopy').onclick=async()=>{const t=$('#liveLink');try{await navigator.clipboard.writeText(t.value);$('#liveCopy').textContent='복사됨'}catch(e){t.select();document.execCommand('copy');$('#liveCopy').textContent='복사됨'}};
+  $('#liveEnd').onclick=()=>{try{localStorage.removeItem('dongbu-live')}catch(e){}LIVE.role=null;liveBadge();$('#livePop').hidden=true;status('실시간 공유 종료')};return}
+ p.innerHTML=`<b>실시간 공유</b><div class="info" style="margin:6px 0">내 화면(예측·방어선·실제 화선·하강풍·진화 구간·상황판)을 다른 사람이 주소 하나로 따라 봅니다. 사진은 제외.</div><button class="sub" id="liveStart" style="border-color:#29d3ff">공유 시작</button><div class="info" id="liveInfo"></div>`;
+ $('#liveStart').onclick=async()=>{$('#liveInfo').textContent='방 만드는 중…';try{const r=await liveApi({op:'create'});LIVE.role='host';LIVE.room=r.room;LIVE.key=r.key;LIVE.last='';try{localStorage.setItem('dongbu-live',JSON.stringify({room:r.room,key:r.key,at:Date.now()}))}catch(e){}liveBadge();$('#livePop').hidden=true;livePop();livePush()}catch(e){$('#liveInfo').innerHTML='<b style="color:#ff8a80">시작 실패</b> — '+esc(e.message)+'<br>서버 저장소 연결이 필요할 수 있어요.'}}}
+async function livePush(){if(LIVE.role!=='host'||LIVE.busy)return;
+ if(!lastSim||(LIVE.last&&JSON.stringify(shareState())===LIVE.last)){if(Date.now()-(LIVE.hb||0)>30000){LIVE.hb=Date.now();try{const r=await liveApi(null,`?room=${LIVE.room}&v=-2&c=1`);LIVE.n=r.n||0;liveBadge()}catch(e){}}return}
+ let js;try{js=JSON.stringify(shareState())}catch(e){return}
+ LIVE.busy=true;LIVE.hb=Date.now();try{const r=await liveApi({op:'put',room:LIVE.room,key:LIVE.key,state:js});LIVE.last=js;LIVE.n=r.n||LIVE.n;LIVE.st='마지막 전송 '+hhmm(Date.now())+':'+String(new Date().getSeconds()).padStart(2,'0');LIVE.err=0}catch(e){LIVE.err++;LIVE.st='<b style="color:#ff8a80">전송 실패</b> '+esc(e.message);if(/key|room/.test(e.message)){LIVE.role=null;try{localStorage.removeItem('dongbu-live')}catch(x){}}}
+ LIVE.busy=false;liveBadge();if(!$('#livePop').hidden&&$('#liveInfo'))$('#liveInfo').innerHTML=LIVE.st}
+async function livePoll(){if(LIVE.role!=='view')return;LIVE.tick++;const pres=LIVE.tick%6===1?'&p='+LIVE.id:'';
+ try{const r=await liveApi(null,`?room=${LIVE.room}&v=${LIVE.v}${pres}`);LIVE.err=0;
+  if(r.s&&r.v!==LIVE.v){LIVE.v=r.v;LIVE.pending=JSON.parse(r.s);liveApply()}
+  LIVE.st=r.v>0?'지휘자 화면 · '+hhmm(Date.now())+':'+String(new Date().getSeconds()).padStart(2,'0')+' 확인':'지휘자가 예측을 시작하면 표시됩니다'}
+ catch(e){LIVE.err++;LIVE.st='<b style="color:#ff8a80">연결 끊김</b> '+esc(e.message)}
+ $('#liveBar').innerHTML='📡 '+LIVE.st;if(!$('#livePop').hidden&&$('#liveInfo'))$('#liveInfo').innerHTML=LIVE.st}
+async function liveApply(){if(LIVE.busy||!LIVE.pending)return;LIVE.busy=true;const S=LIVE.pending;LIVE.pending=null;
+ try{const base=JSON.stringify([S.ign,S.t0,S.series,S.set,S.month,S.hePrev,S.manual]);
+  if(!lastSim||base!==LIVE.base){const first=!LIVE.base;LIVE.base=base;await applyFull(S,'실시간 공유 보기',first)}else{applyOverlays(S,false)}}
+ catch(e){console.error(e);status('실시간 반영 오류: '+e.message,true)}
+ LIVE.busy=false;if(LIVE.pending)liveApply()}
+(()=>{const m=location.hash.match(/[#&]live=([a-z0-9]{4,12})/);
+ if(m){LIVE.role='view';LIVE.room=m[1];document.body.classList.add('live-view');$('#liveBar').hidden=false;$('#liveBar').textContent='📡 지휘자 화면 연결 중…';
+  const loop=async()=>{await livePoll();setTimeout(loop,document.hidden?30000:4000)};setTimeout(async()=>{for(let i=0;i<100&&!FID;i++)await new Promise(r=>setTimeout(r,100));loop()},300)}
+ else{try{const s=JSON.parse(localStorage.getItem('dongbu-live')||'null');if(s&&Date.now()-s.at<36*3600e3&&location.protocol!=='file:'){LIVE.role='host';LIVE.room=s.room;LIVE.key=s.key}}catch(e){}
+  setInterval(livePush,2500)}
+ liveBadge();$('#liveBtn').onclick=livePop})();
 /* ---------- 등고선 (DEM 기반, 지도 화면 범위) ---------- */
 let contSeq=0;
 async function drawContours(){if(!map.hasLayer(gCont))return;const z=map.getZoom(),id=++contSeq;gCont.clearLayers();
@@ -980,8 +1050,8 @@ function endDraw(){drawMode=null;drawPts=[];if(drawLayer){gRes.removeLayer(drawL
 function finishDraw(){if(drawPts.length<2){$('#drawMsg').textContent='점을 2개 이상 찍어 주세요.';return}
  const ty=drawMode,pts=drawPts.slice(),id=++lineSeq;endDraw();if(ty==='dw'){addDw(pts,id,+$('#dwW').value,dwPlanMs($('#dwTime').value));return}if(ty==='ext'){addExt(pts,id,Date.now());reSim();return}addLine(ty,pts,id,true);renderSectors()}
 function addLine(ty,pts,id,gen){const SEC=lastSim.SEC||+$('#secLen').value;
- (lastSim.lines=lastSim.lines||[]).push({ty,id,pts});
- const st=LT[ty],grp=L.layerGroup().addTo(gRes);
+ const LE={ty,id,pts};(lastSim.lines=lastSim.lines||[]).push(LE);
+ const st=LT[ty],grp=L.layerGroup().addTo(gRes);LE.grp=grp;
  L.polyline(pts,{color:'#111',weight:ty==='crit'?12:10,opacity:.45,interactive:false}).addTo(grp);
  const line=L.polyline(pts,{color:st.c,weight:ty==='crit'?7:6,bubblingMouseEvents:false}).addTo(grp);
  let len=0;for(let i=1;i<pts.length;i++)len+=m2(pts[i-1],pts[i]);
@@ -1009,7 +1079,7 @@ function renderSectors(){const{pts,o}=lastSim,SEC=+$('#secLen').value;
 function writeOrder(){}
 function draw(G,T,elev,o){
  lastSim={G,T,o};if(ignMk){ignMk.setIcon(FLAME_ICON);ignMk.bindTooltip('발화점',{direction:'top',offset:[0,-44],className:'ttip'})}
- gRes.clearLayers();facs.forEach(f=>{f.m.setStyle(f.base);f.res=null});
+ gRes.clearLayers();gBase=L.layerGroup().addTo(gRes);facs.forEach(f=>{f.m.setStyle(f.base);f.res=null});
  const{nx,ny,cell}=G,hrs=Math.ceil(o.Tmax/60);
  // 확산 래스터
  const cv=document.createElement('canvas');cv.width=nx;cv.height=ny;const g=cv.getContext('2d'),img=g.createImageData(nx,ny);
@@ -1030,7 +1100,7 @@ function draw(G,T,elev,o){
  const isHead=b=>!directional||angDiff(b,far.b)<=70;
  // 다른 판정 기준의 외곽(점선)
  if(o.Talt){const segs=contour(o.Talt,G,o.Tmax).map(sg=>sg.map(p=>G.ll(p[0],p[1])));
-  L.polyline(segs,{color:o.useUp?'#ffffff':'#7a0bc0',weight:2.5,opacity:.95,dashArray:'7 6',interactive:false}).addTo(gRes);}
+  L.polyline(segs,{color:o.useUp?'#ffffff':'#7a0bc0',weight:2.5,opacity:.95,dashArray:'7 6',interactive:false}).addTo(gBase);}
  // 비화 주의 구역: 풍속 6m/s 이상·연료 건조 시 선두 앞 (풍속×100m, 최대 2km)
  {const ws=o.series.slice(0,hrs),maxU=Math.max(...ws.map(w=>w.ws)),minM=Math.min(...ws.map(w=>w.M));
   if(maxU>=6&&minM<=14&&far.d>0){const Ds=Math.min(2000,Math.round(maxU*100/50)*50),wl=ws[ws.length-1],to=((wl.wd+180)%360)*D2R;
@@ -1040,11 +1110,11 @@ function draw(G,T,elev,o){
     for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
     for(const p of pts.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
     const hull=lo.slice(0,-1).concat(up.slice(0,-1)).map(q=>[ign.lat+q[1]/G.mLat,ign.lng+q[0]/G.mLon]);
-    L.polygon(hull,{color:'#ff8a1f',weight:2,dashArray:'3 6',fillColor:'#ff8a1f',fillOpacity:.07,bubblingMouseEvents:false}).bindTooltip(`비화 주의 구역 · 선두 앞 최대 ${fmtD(Ds)} (최대풍속 ${maxU.toFixed(1)}m/s)`,{sticky:true,className:'ttip'}).addTo(gRes);
+    L.polygon(hull,{color:'#ff8a1f',weight:2,dashArray:'3 6',fillColor:'#ff8a1f',fillOpacity:.07,bubblingMouseEvents:false}).bindTooltip(`비화 주의 구역 · 선두 앞 최대 ${fmtD(Ds)} (최대풍속 ${maxU.toFixed(1)}m/s)`,{sticky:true,className:'ttip'}).addTo(gBase);
     o.spot={Ds,maxU}}}}
  // 시간 등치선
  const toLL=sg=>sg.map(p=>G.ll(p[0],p[1]));
- for(let h=1;h<=hrs;h++){L.polyline(contour(T,G,h*60).map(toLL),{color:'#222',weight:1,opacity:.7,interactive:false}).addTo(gRes)}
+ for(let h=1;h<=hrs;h++){L.polyline(contour(T,G,h*60).map(toLL),{color:'#222',weight:1,opacity:.7,interactive:false}).addTo(gBase)}
  // 용수시설: 반경 NEAR 안 화선 접근 시각
  const lists={in1:[],l1:[],l2:[]};
  facs.forEach(f=>{f.tt=Infinity;
@@ -1138,12 +1208,12 @@ function draw(G,T,elev,o){
   ['최대 화선강도',(()=>{const I=Math.max(...lastSim.hr.I.filter((_,k)=>k===0||MARKS[k]*60<=o.Tmax)),c=iClass(I);return`<span style="color:${c[2]}">${Math.round(I).toLocaleString()} kW/m</span> <span class="info" style="display:block;font-size:11.5px">${c[1]}</span>`})()]
  ].map(([a,b])=>`<div class="card"><span>${a}</span><strong>${b}</strong></div>`).join('');
  $('#areaTbl').innerHTML=`<table class="wx"><tr><th>경과</th>${area.map((_,h)=>`<th>${h+1}h</th>`).join('')}</tr><tr><td>면적(ha)</td>${area.map(a=>`<td>${(a*cell*cell/1e4).toFixed(1)}</td>`).join('')}</tr></table><div class="info" style="margin-top:6px"><b style="color:${o.useUp?'#ff6b5b':'#eef0f3'}">판정 기준: ${o.useUp?'대형산불 상한(선두 ≈ 풍속의 10%)':'지표화 기준'}${o.jsel==='auto'?' · 자동':''}</b>${o.hasUp?` — 점선 외곽은 ${o.useUp?'지표화 기준':'대형산불 상한'}`:' — 바람이 약하거나 연료가 습해 상한 계산 생략'}${o.spot?` · 비화 주의 구역 최대 ${fmtD(o.spot.Ds)}`:''}<br>${o.fuel.name} · 지표 가연물 ${o.uload<1?'적음':o.uload>1?'많음':'보통'} · 보정 ${o.k.toFixed(1)} · 격자 ${cell}m · 초기 타원비 ${h0.LB.toFixed(1)}${o.demOk?'':' · 지형 미반영'}</div>`;
- $('#riskBody').innerHTML=o.risk?riskHtml(o.risk):'';
+ $('#riskBody').innerHTML=o.risk?riskHtml(o.risk):'';lastSim.baseSum={cards:$('#cards').innerHTML,tbl:$('#areaTbl').innerHTML};
  $('#resEmpty').hidden=true;$('#resBody').hidden=false;
  lastSim.isHead=isHead;trailAnalysis();
  // 범례
  $('#legend').innerHTML=Array.from({length:hrs},(_,h)=>`<i style="background:${BAND[Math.min(h,BAND.length-1)]};opacity:.8"></i>${h}~${h+1}시간`).join('<br>')+
-  `<br><i class="ln" style="border-color:#d7191c;border-top-style:solid;border-top-width:4px"></i>중요 방어선<br><i class="ln" style="border-color:#ff8a1f"></i>1차(산림 경계)<br><i class="ln" style="border-color:#e6b800;border-top-style:solid"></i>2차 방어선<br><i style="background:rgba(41,211,255,.35);border-top:2px dashed #0a7ea4;border-radius:0"></i>헬기 하강풍 적용선<br><i class="ln" style="border-color:#2e9e4f;border-top-style:solid;border-top-width:4px"></i>진화 완료 구간${o.Talt?`<br><i class="ln" style="border-color:${o.useUp?'#ffffff':'#7a0bc0'}"></i>${o.useUp?'지표화 기준 외곽':'대형산불 상한 외곽'}`:''}${o.spot?'<br><i style="background:rgba(255,138,31,.25);border:1px dashed #ff8a1f"></i>비화 주의 구역':''}<br><i style="background:#2f7cf6;border-radius:50%"></i>소화전 <i style="background:#9b5cff;border-radius:50%;margin-left:4px"></i>비상소화장치<br><span style="color:#9aa3ae">용수시설 색(화선 150m 접근)</span><br><i style="background:#e8402a;border-radius:50%"></i>1시간 내 <i style="background:#ff8a1f;border-radius:50%;margin-left:4px"></i>1~2시간 <i style="background:#ffd23f;border-radius:50%;margin-left:4px"></i>2~3시간`;
+  `<br><i class="ln" style="border-color:#d7191c;border-top-style:solid;border-top-width:4px"></i>중요 방어선<br><i class="ln" style="border-color:#ff8a1f"></i>1차(산림 경계)<br><i class="ln" style="border-color:#e6b800;border-top-style:solid"></i>2차 방어선<br><i style="background:rgba(41,211,255,.35);border-top:2px dashed #0a7ea4;border-radius:0"></i>헬기 하강풍 적용선<br><i class="ln" style="border-color:#2e9e4f;border-top-style:solid;border-top-width:4px"></i>진화 완료 구간<br><i style="background:rgba(58,6,6,.6);border:2px solid #29d3ff;border-radius:0"></i>실제 화선(드론)${o.Talt?`<br><i class="ln" style="border-color:${o.useUp?'#ffffff':'#7a0bc0'}"></i>${o.useUp?'지표화 기준 외곽':'대형산불 상한 외곽'}`:''}${o.spot?'<br><i style="background:rgba(255,138,31,.25);border:1px dashed #ff8a1f"></i>비화 주의 구역':''}<br><i style="background:#2f7cf6;border-radius:50%"></i>소화전 <i style="background:#9b5cff;border-radius:50%;margin-left:4px"></i>비상소화장치<br><span style="color:#9aa3ae">용수시설 색(화선 150m 접근)</span><br><i style="background:#e8402a;border-radius:50%"></i>1시간 내 <i style="background:#ff8a1f;border-radius:50%;margin-left:4px"></i>1~2시간 <i style="background:#ffd23f;border-radius:50%;margin-left:4px"></i>2~3시간`;
  const bb=L.latLngBounds([]);for(let j=0;j<ny;j+=3)for(let i=0;i<nx;i+=3)if(T[j*nx+i]<=o.Tmax)bb.extend(G.ll(i,j));
  if(bb.isValid())map.fitBounds(bb.pad(0.25),{paddingTopLeft:innerWidth>700?[400,0]:[0,0],paddingBottomRight:innerWidth<=700?[0,innerHeight*0.4]:[0,0]});
 }
